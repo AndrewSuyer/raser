@@ -1,4 +1,6 @@
-# Pre-merge checks for the backend.
+# Pre-merge checks for the frontend (apps/web).
+#
+# Only runs when files the frontend depends on change (see paths below).
 #
 # Runs on every pull request into staging or main, and on every pull request in a
 # stack that ends at staging or main (e.g. feat-b -> feat-a -> main). It runs when the
@@ -7,11 +9,19 @@
 #
 # It can also be called from other workflows (e.g. deploy-to-s3.yml). When called, the
 # stack job is skipped and the static and test jobs always run.
-name: PR checks
+name: Web PR checks
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+    paths:
+      - "apps/web/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - ".github/workflows/web-*.yml"
   workflow_call:
 
 # The checks only need to read the code; reading pull requests lets the stack job
@@ -23,7 +33,7 @@ permissions:
 # If new commits are pushed while a run is still going, cancel the outdated run.
 # Called runs have no PR number, so each gets its own group and is never cancelled here.
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number || github.run_id }}
+  group: web-pr-checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -74,27 +84,31 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v6
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6 # version comes from packageManager in package.json
+        with:
+          cache: true
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22 # matches nodejs_22 in flake.nix
-          cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Type check
-        run: npm run build
+        run: pnpm turbo run build --filter=@raser/web
 
       - name: Lint
         # Run even if the type check failed, so all problems are reported at once.
         if: ${{ !cancelled() }}
-        run: npm run lint:check
+        run: pnpm turbo run lint:check --filter=@raser/web
 
       - name: Check formatting
         # Run even if the type check or lint failed, so all problems are reported at once.
         if: ${{ !cancelled() }}
-        run: npm run format:check
+        run: pnpm turbo run format:check --filter=@raser/web
 
   test:
     name: Tests
@@ -107,15 +121,19 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v6
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6 # version comes from packageManager in package.json
+        with:
+          cache: true
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Run tests
         # --ci makes Jest fail on missing snapshots instead of writing new ones.
-        run: npm run test -- --ci
+        run: pnpm --filter @raser/web test --ci

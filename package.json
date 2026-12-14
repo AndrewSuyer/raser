@@ -1,0 +1,22 @@
+{
+  "name": "raser",
+  "private": true,
+  "packageManager": "pnpm@12.9.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "lint:check": "turbo run lint:check",
+    "format": "turbo run format",
+    "format:check": "turbo run format:check"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0",
+    "turbo": "^2.11.14",
+    "typescript": "^5.0.0"
+  }
+}
