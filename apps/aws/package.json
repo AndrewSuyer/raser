@@ -1,9 +1,8 @@
 {
-  "name": "raser-backend",
+  "name": "@raser/aws",
   "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "build": "node node_modules/typescript-go/bin/tsc",
-    "watch": "node node_modules/typescript-go/bin/tsc -w",
     "test": "cross-env NODE_EXTRA_CA_CERTS=test/db/certs/ca.crt jest",
     "test:sam": "node scripts/test-sam.mjs",
     "cdk": "cdk",

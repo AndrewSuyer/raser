@@ -9,6 +9,14 @@ name: PR checks
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+    paths:
+      - "apps/aws/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - ".github/workflows/aws-*.yml"
   # Lets deploy-api.yml run these same checks on the commit it is about to deploy.
   workflow_call:
 

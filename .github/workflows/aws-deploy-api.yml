@@ -12,6 +12,14 @@ name: Deploy API
 on:
   push:
     branches: [staging, main]
+    paths:
+      - "apps/aws/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - ".github/workflows/aws-*.yml"
   workflow_dispatch:
 
 permissions:
