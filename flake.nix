@@ -31,32 +31,39 @@
         devShells.default = pkgs.mkShell {
           name = "raser";
 
-          packages = with pkgs; [
-            nodejs_22
-            pnpm
+          packages =
+            with pkgs;
+            [
+              nodejs_22
+              pnpm
 
-            # Language servers
-            vscode-langservers-extracted
-            tailwindcss-language-server
+              # Language servers
+              vscode-langservers-extracted
+              tailwindcss-language-server
 
-            # Debugger
-            vscode-js-debug
+              # Debugger
+              vscode-js-debug
 
-            # AWS tooling
-            awscli2
-            aws-sam-cli
+              # AWS tooling
+              awscli2
+              aws-sam-cli
 
-            # Local postgres instance
-            postgresql
-            openssl
-            
-            # GitHub action runner
-            act
-            actionlint
-          ]
-          ++ pgScripts;
+              # Local postgres instance
+              postgresql
+              openssl
+
+              # GitHub action runner
+              act
+              actionlint
+            ]
+            ++ pgScripts;
 
           shellHook = ''
+            # Put project-local binaries (cdk, tsx, jest...) on PATH.
+            export PATH="$PWD/node_modules/.bin:$PATH"
+            export PATH="$PWD/apps/aws/node_modules/.bin:$PATH"
+            export PATH="$PWD/apps/web/node_modules/.bin:$PATH"
+
             # Do not open a pager for AWS CLI output.
             export AWS_PAGER=""
 
