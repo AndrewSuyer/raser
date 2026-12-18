@@ -6,8 +6,8 @@
     "test": "cross-env NODE_EXTRA_CA_CERTS=test/db/certs/ca.crt jest",
     "test:sam": "node scripts/test-sam.mjs",
     "cdk": "cdk",
-    "format": "prettier . --write",
-    "format:check": "prettier . --check",
+    "format": "prettier . --write --ignore-path ../../.prettierignore",
+    "format:check": "prettier . --check --ignore-path ../../.prettierignore",
     "lint": "eslint . --fix",
     "lint:check": "eslint ."
   },
